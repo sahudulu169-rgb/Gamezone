@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameZone Earn — Play & Win</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b1a;
+    --card: #111228;
+    --card2: #181932;
+    --accent1: #6c3fff;
+    --accent2: #ff6b35;
+    --accent3: #00d4aa;
+    --gold: #ffd700;
+    --gold2: #ffaa00;
+    --text: #e8eaf6;
+    --muted: #7b82b5;
+    --border: rgba(108,63,255,0.25);
+    --glass: rgba(255,255,255,0.04);
+    --glow1: rgba(108,63,255,0.4);
+    --glow2: rgba(255,107,53,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(108,63,255,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,107,53,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(0,212,170,0.05) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* PARTICLES */
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  .app-wrapper { max-width: 430px; margin: 0 auto; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header {
+    padding: 16px 20px 12px;
+    background: linear-gradient(180deg, rgba(10,11,26,0.98) 0%, rgba(10,11,26,0.85) 100%);
+    backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    animation: pulseBrand 3s ease-in-out infinite;
+  }
+  @keyframes pulseBrand {
+    0%,100% { box-shadow: 0 0 0 0 var(--glow1); }
+    50% { box-shadow: 0 0 0 8px transparent; }
+  }
+  .brand-name { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+  .brand-name span { color: var(--gold); }
+
+  .balance-card {
+    background: linear-gradient(135deg, rgba(108,63,255,0.2), rgba(255,107,53,0.15));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .balance-card::after {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer { to { left: 150%; } }
+  .bal-left .bal-label { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .bal-left .bal-amount { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--gold); display: flex; align-items: center; gap: 6px; }
+  .bal-left .bal-inr { font-size: 12px; color: var(--accent3); font-weight: 700; }
+  .bal-right { text-align: right; }
+  .rate-badge {
+    background: rgba(0,212,170,0.15);
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px; font-weight: 800; color: var(--accent3);
+  }
+  .level-badge {
+    font-size: 10px; color: var(--muted); margin-top: 3px;
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    background: rgba(17,18,40,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 110px; z-index: 99;
+  }
+  .nav-btn {
+    flex: 1; padding: 12px 8px; border: none; background: none; color: var(--muted);
+    font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 700;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: all 0.3s; letter-spacing: 0.5px; text-transform: uppercase;
+    position: relative;
+  }
+  .nav-btn .nav-icon { font-size: 18px; transition: transform 0.3s; }
+  .nav-btn.active { color: var(--accent1); }
+  .nav-btn.active .nav-icon { transform: scale(1.2); }
+  .nav-btn.active::after {
+    content: '';
+    position: absolute; bottom: 0; left: 20%; right: 20%; height: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border-radius: 2px 2px 0 0;
+    animation: navGlow 2s ease-in-out infinite;
+  }
+  @keyframes navGlow {
+    0%,100% { box-shadow: 0 0 4px var(--glow1); }
+    50% { box-shadow: 0 0 12px var(--glow1); }
+  }
+
+  /* CONTENT */
+  .tab-content { display: none; padding: 16px; padding-bottom: 24px; }
+  .tab-content.active { display: block; animation: fadeSlide 0.35s ease; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION TITLE */
+  .sec-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec-title::before { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:active { transform: scale(0.98); }
+  .card.glow-purple { box-shadow: 0 4px 24px rgba(108,63,255,0.2); }
+  .card.glow-orange { box-shadow: 0 4px 24px rgba(255,107,53,0.2); }
+  .card.glow-green { box-shadow: 0 4px 24px rgba(0,212,170,0.15); }
+  .card.glow-gold { box-shadow: 0 4px 24px rgba(255,215,0,0.2); }
+
+  /* GAMES GRID */
+  .games-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .game-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 6px;
+    text-align: center; cursor: pointer;
+    transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .game-item:hover { transform: translateY(-3px); border-color: var(--accent1); }
+  .game-item .gi { font-size: 26px; display: block; margin-bottom: 4px; }
+  .game-item .gn { font-size: 9px; color: var(--muted); font-weight: 700; }
+  .game-item .earn-badge {
+    position: absolute; top: 4px; right: 4px;
+    background: var(--accent2);
+    border-radius: 4px; font-size: 8px; padding: 1px 4px; font-weight: 800; color: #fff;
+  }
+
+  /* TASKS */
+  .task-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card2); border-radius: 14px; padding: 12px;
+    margin-bottom: 10px; border: 1px solid var(--border);
+  }
+  .task-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .task-info { flex: 1; }
+  .task-name { font-size: 13px; font-weight: 700; }
+  .task-desc { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; animation: progressAnim 2s ease-in-out; }
+  @keyframes progressAnim { from { width: 0; } }
+  .task-reward { text-align: right; flex-shrink: 0; }
+  .task-coins { font-size: 13px; font-weight: 800; color: var(--gold); }
+  .task-btn {
+    font-size: 10px; font-weight: 800; padding: 5px 12px; border-radius: 8px;
+    border: none; cursor: pointer; margin-top: 4px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff; font-family: 'Nunito', sans-serif;
+    transition: transform 0.2s;
+  }
+  .task-btn:active { transform: scale(0.95); }
+
+  /* CHECKIN */
+  .checkin-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .ci-day {
+    aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: var(--card2); border: 1px solid var(--border);
+    font-size: 9px; font-weight: 700; color: var(--muted);
+    transition: all 0.3s;
+  }
+  .ci-day .ci-num { font-size: 12px; font-weight: 800; color: var(--text); }
+  .ci-day .ci-reward { font-size: 8px; color: var(--gold); }
+  .ci-day.done { background: rgba(0,212,170,0.1); border-color: var(--accent3); }
+  .ci-day.done .ci-num { color: var(--accent3); }
+  .ci-day.today { background: linear-gradient(135deg, var(--accent1), var(--accent2)); border-color: transparent; animation: todayPulse 2s ease-in-out infinite; }
+  .ci-day.today .ci-num, .ci-day.today .ci-reward { color: #fff; }
+  @keyframes todayPulse {
+    0%,100% { box-shadow: 0 0 0 0 var(--glow1); }
+    50% { box-shadow: 0 0 0 6px transparent; }
+  }
+
+  /* SPIN WHEEL */
+  .spin-section { text-align: center; }
+  .spin-container { position: relative; width: 220px; height: 220px; margin: 0 auto 16px; }
+  .wheel-outer {
+    width: 220px; height: 220px; border-radius: 50%;
+    border: 4px solid rgba(255,215,0,0.5);
+    box-shadow: 0 0 30px rgba(255,215,0,0.3), inset 0 0 30px rgba(0,0,0,0.5);
+    position: relative; overflow: hidden;
+    transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+  }
+  .wheel-segment {
+    position: absolute; width: 0; height: 0;
+    top: 50%; left: 50%;
+    transform-origin: 0 0;
+  }
+  .wheel-center {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; z-index: 10;
+    box-shadow: 0 0 20px rgba(255,215,0,0.6);
+  }
+  .wheel-pointer {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 24px solid var(--gold);
+    filter: drop-shadow(0 0 8px var(--gold));
+    z-index: 11;
+  }
+  .spin-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .spin-info { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--gold); margin-bottom: 12px; }
+  .spin-info span { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .spin-btn {
+    padding: 14px 40px; border-radius: 50px; border: none;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #1a0a00; font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 700; letter-spacing: 1px;
+    cursor: pointer; position: relative; overflow: hidden;
+    animation: spinBtnPulse 2s ease-in-out infinite;
+    box-shadow: 0 4px 24px rgba(255,170,0,0.5);
+    transition: transform 0.2s;
+  }
+  .spin-btn:active { transform: scale(0.96); }
+  @keyframes spinBtnPulse {
+    0%,100% { box-shadow: 0 4px 24px rgba(255,170,0,0.4); }
+    50% { box-shadow: 0 4px 40px rgba(255,170,0,0.8); }
+  }
+  .spin-btn:disabled { opacity: 0.5; animation: none; cursor: not-allowed; }
+  .spin-prizes {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px;
+  }
+  .prize-chip {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 10px;
+    font-size: 11px; font-weight: 700; color: var(--gold);
+  }
+
+  /* REFERRAL */
+  .ref-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .ref-stat {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; text-align: center;
+  }
+  .ref-stat .rs-val { font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 700; }
+  .ref-stat .rs-label { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .ref-link-box {
+    background: rgba(108,63,255,0.1);
+    border: 1px dashed rgba(108,63,255,0.5);
+    border-radius: 12px; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ref-link { font-size: 12px; color: var(--accent3); font-weight: 700; flex: 1; word-break: break-all; }
+  .ref-copy {
+    background: var(--accent1); border: none; color: #fff; border-radius: 8px;
+    padding: 6px 12px; font-size: 11px; font-weight: 800; cursor: pointer;
+    font-family: 'Nunito', sans-serif; transition: all 0.2s; flex-shrink: 0;
+  }
+  .ref-copy:active { transform: scale(0.95); }
+  .share-btns { display: flex; gap: 8px; }
+  .share-btn {
+    flex: 1; padding: 10px; border-radius: 12px; border: none;
+    font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .share-btn:active { transform: scale(0.96); }
+
+  /* WITHDRAW TAB */
+  .method-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .method-card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px 8px; text-align: center; cursor: pointer; transition: all 0.25s;
+  }
+  .method-card:hover, .method-card.selected {
+    border-color: var(--accent1);
+    background: rgba(108,63,255,0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(108,63,255,0.2);
+  }
+  .method-card .m-icon { font-size: 28px; margin-bottom: 6px; display: block; }
+  .method-card .m-name { font-size: 11px; font-weight: 800; }
+  .method-card .m-sub { font-size: 9px; color: var(--muted); }
+
+  .upi-logos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .upi-logo {
+    padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card2); font-size: 11px; font-weight: 800; cursor: pointer;
+    transition: all 0.2s; display: flex; align-items: center; gap: 5px;
+  }
+  .upi-logo.selected, .upi-logo:hover { border-color: var(--accent1); background: rgba(108,63,255,0.1); }
+  .upi-logo .logo-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .input-group { margin-bottom: 12px; }
+  .input-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+  .inp {
+    width: 100%; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; color: var(--text);
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 600;
+    transition: border-color 0.2s; outline: none;
+  }
+  .inp:focus { border-color: var(--accent1); box-shadow: 0 0 0 3px rgba(108,63,255,0.15); }
+  .inp::placeholder { color: var(--muted); }
+
+  .withdraw-btn {
+    width: 100%; padding: 15px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700;
+    letter-spacing: 1px; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 20px var(--glow1);
+  }
+  .withdraw-btn:active { transform: scale(0.98); }
+
+  .operator-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .op-card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .op-card.selected, .op-card:hover {
+    border-color: var(--accent1);
+    background: rgba(108,63,255,0.1);
+  }
+  .op-card .op-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+  .op-card .op-name { font-size: 10px; font-weight: 800; }
+  .op-card .op-dot { width: 8px; height: 8px; border-radius: 50%; margin: 3px auto 0; }
+
+  .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .plan-card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; cursor: pointer; transition: all 0.2s;
+  }
+  .plan-card.selected, .plan-card:hover { border-color: var(--accent2); background: rgba(255,107,53,0.1); }
+  .plan-card .plan-amount { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--gold); }
+  .plan-card .plan-data { font-size: 11px; font-weight: 700; color: var(--accent3); }
+  .plan-card .plan-valid { font-size: 10px; color: var(--muted); }
+  .plan-card .plan-call { font-size: 10px; color: var(--text); }
+
+  /* PROFILE TAB */
+  .profile-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 36px; border: 3px solid var(--gold);
+    box-shadow: 0 0 24px var(--glow1);
+    animation: avatarFloat 3s ease-in-out infinite;
+  }
+  @keyframes avatarFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  .profile-name { text-align: center; font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .profile-id { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 8px; text-align: center;
+  }
+  .stat-card .sv { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; }
+  .stat-card .sl { font-size: 9px; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-top: 2px; }
+
+  .menu-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
+  }
+  .menu-item:hover { border-color: var(--accent1); }
+  .menu-item .mi-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .menu-item .mi-text { flex: 1; }
+  .menu-item .mi-title { font-size: 14px; font-weight: 700; }
+  .menu-item .mi-sub { font-size: 11px; color: var(--muted); }
+  .menu-item .mi-arrow { color: var(--muted); font-size: 16px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff; padding: 10px 24px; border-radius: 50px;
+    font-size: 13px; font-weight: 800; z-index: 1000;
+    opacity: 0; transition: all 0.3s; white-space: nowrap;
+    box-shadow: 0 4px 24px var(--glow1);
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* COIN BURST */
+  .coin-burst {
+    position: fixed; pointer-events: none; z-index: 999;
+    font-size: 20px;
+    animation: coinFly 1.5s ease-out forwards;
+  }
+  @keyframes coinFly {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120px) scale(0.5); opacity: 0; }
+  }
+
+  /* WHEEL CANVAS */
+  #wheelCanvas { border-radius: 50%; }
+
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .text-gold { color: var(--gold); font-weight: 800; }
+  .text-green { color: var(--accent3); font-weight: 800; }
+  .text-purple { color: var(--accent1); font-weight: 800; }
+
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 800;
+  }
+  .badge-gold { background: rgba(255,215,0,0.15); color: var(--gold); border: 1px solid rgba(255,215,0,0.3); }
+  .badge-green { background: rgba(0,212,170,0.15); color: var(--accent3); border: 1px solid rgba(0,212,170,0.3); }
+
+  .announcement {
+    background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,107,53,0.1));
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 14px; padding: 10px 14px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+    animation: annBounce 1s ease;
+  }
+  @keyframes annBounce { from { transform: scale(0.95); } to { transform: scale(1); } }
+  .ann-icon { font-size: 22px; flex-shrink: 0; }
+  .ann-text { font-size: 12px; font-weight: 700; color: var(--gold); }
+  .ann-sub { font-size: 10px; color: var(--muted); }
+
+  .mini-chart { display: flex; align-items: flex-end; gap: 4px; height: 40px; }
+  .chart-bar { flex: 1; border-radius: 3px 3px 0 0; opacity: 0.7; animation: barGrow 1s ease both; }
+  @keyframes barGrow { from { transform: scaleY(0); transform-origin: bottom; } }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="app-wrapper">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🎮</div>
+        <div>
+          <div class="brand-name">Game<span>Zone</span> Earn</div>
+          <div style="font-size:9px;color:var(--muted);">Play · Earn · Withdraw</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="font-size:20px;cursor:pointer;" onclick="showToast('🔔 No new notifications')">🔔</span>
+        <span style="font-size:20px;cursor:pointer;" onclick="switchTab('profile')">👤</span>
+      </div>
+    </div>
+    <div class="balance-card">
+      <div class="bal-left">
+        <div class="bal-label">Your Balance</div>
+        <div class="bal-amount"><span>🪙</span><span id="coinBalance">12,500</span></div>
+        <div class="bal-inr">₹<span id="inrBalance">125.00</span> &nbsp;|&nbsp; <span class="badge badge-green">Level 5 🏆</span></div>
+      </div>
+      <div class="bal-right">
+        <div class="rate-badge">1000🪙 = ₹10</div>
+        <div class="level-badge" style="margin-top:6px;">Next: 2000🪙 to Level 6</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('home')" id="nav-home">
+      <span class="nav-icon">🏠</span>Home
+    </button>
+    <button class="nav-btn" onclick="switchTab('tasks')" id="nav-tasks">
+      <span class="nav-icon">📋</span>Tasks
+    </button>
+    <button class="nav-btn" onclick="switchTab('withdraw')" id="nav-withdraw">
+      <span class="nav-icon">💸</span>Withdraw
+    </button>
+    <button class="nav-btn" onclick="switchTab('profile')" id="nav-profile">
+      <span class="nav-icon">👤</span>Profile
+    </button>
+  </div>
+
+  <!-- HOME TAB -->
+  <div class="tab-content active" id="tab-home">
+
+    <!-- Announcement -->
+    <div class="announcement">
+      <div class="ann-icon">🎉</div>
+      <div>
+        <div class="ann-text">Ravi K. just won 1 Lakh Coins! 🪙</div>
+        <div class="ann-sub">Spin the wheel daily for a chance to win big!</div>
+      </div>
+    </div>
+
+    <!-- Play Games -->
+    <div class="card glow-purple">
+      <div class="flex-between" style="margin-bottom:12px;">
+        <div style="font-weight:800;font-size:15px;">🎮 Play Games</div>
+        <span class="badge badge-gold">Earn Coins</span>
+      </div>
+      <div class="games-grid">
+        <div class="game-item" onclick="coinBurst(event,'+50🪙');showToast('🎮 Ludo started! Earn up to 500🪙')">
+          <span class="earn-badge">+50</span>
+          <span class="gi">🎲</span><span class="gn">Ludo</span>
+        </div>
+        <div class="game-item" onclick="coinBurst(event,'+30🪙');showToast('🍬 Candy Crush started!')">
+          <span class="earn-badge">+30</span>
+          <span class="gi">🍬</span><span class="gn">Candy</span>
+        </div>
+        <div class="game-item" onclick="coinBurst(event,'+25🪙');showToast('🫧 Bubble Shooter started!')">
+          <span class="earn-badge">+25</span>
+          <span class="gi">🫧</span><span class="gn">Bubble</span>
+        </div>
+        <div class="game-item" onclick="coinBurst(event,'+40🪙');showToast('🃏 Card Game started!')">
+          <span class="earn-badge">+40</span>
+          <span class="gi">🃏</span><span class="gn">Cards</span>
+        </div>
+        <div class="game-item" onclick="coinBurst(event,'+20🪙');showToast('⚽ Football started!')">
+          <span class="earn-badge">+20</span>
+          <span class="gi">⚽</span><span class="gn">Soccer</span>
+        </div>
+        <div class="game-item" onclick="coinBurst(event,'+35🪙');showToast('🏏 Cricket started!')">
+          <span class="earn-badge">+35</span>
+          <span class="gi">🏏</span><span class="gn">Cricket</span>
+        </div>
+        <div class="game-item" onclick="coinBurst(event,'+60🪙');showToast('🧩 Puzzle started!')">
+          <span class="earn-badge">+60</span>
+          <span class="gi">🧩</span><span class="gn">Puzzle</span>
+        </div>
+        <div class="game-item" onclick="coinBurst(event,'+45🪙');showToast('🏃 Runner started!')">
+          <span class="earn-badge">+45</span>
+          <span class="gi">🏃</span><span class="gn">Runner</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Check-In -->
+    <div class="card glow-green">
+      <div class="flex-between" style="margin-bottom:12px;">
+        <div style="font-weight:800;font-size:15px;">📅 Daily Check-In</div>
+        <span style="font-size:12px;color:var(--accent3);font-weight:700;">Day 3 ✓</span>
+      </div>
+      <div class="checkin-grid">
+        <div class="ci-day done"><span class="ci-num">D1</span><span class="ci-reward">✓</span></div>
+        <div class="ci-day done"><span class="ci-num">D2</span><span class="ci-reward">✓</span></div>
+        <div class="ci-day today"><span class="ci-num">D3</span><span class="ci-reward">+150</span></div>
+        <div class="ci-day"><span class="ci-num">D4</span><span class="ci-reward">+200</span></div>
+        <div class="ci-day"><span class="ci-num">D5</span><span class="ci-reward">+300</span></div>
+        <div class="ci-day"><span class="ci-num">D6</span><span class="ci-reward">+500</span></div>
+        <div class="ci-day" style="border-color:var(--gold);background:rgba(255,215,0,0.08);"><span class="ci-num" style="color:var(--gold);">D7</span><span class="ci-reward">🎁</span></div>
+      </div>
+      <div style="margin-top:10px;padding:10px;background:rgba(0,212,170,0.1);border-radius:12px;text-align:center;font-size:12px;font-weight:700;color:var(--accent3);">
+        ✅ Day 3: +150 🪙 Claimed! Keep the streak for D7 Bonus!
+      </div>
+    </div>
+
+    <!-- Spin & Win -->
+    <div class="card glow-gold spin-section">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div style="font-weight:800;font-size:15px;">🎡 Spin & Win</div>
+        <span class="badge badge-gold">1 Free Spin Left</span>
+      </div>
+      <div class="spin-container">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="212" height="212" style="border-radius:50%;"></canvas>
+        <div class="wheel-center">🪙</div>
+      </div>
+      <div class="spin-label">Win up to</div>
+      <div class="spin-info">1 Lakh 🪙 <span>(= ₹1000)</span></div>
+      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">🎡 SPIN NOW</button>
+      <div class="spin-prizes">
+        <span class="prize-chip">10🪙</span>
+        <span class="prize-chip">50🪙</span>
+        <span class="prize-chip">100🪙</span>
+        <span class="prize-chip">500🪙</span>
+        <span class="prize-chip">1000🪙</span>
+        <span class="prize-chip" style="border-color:var(--gold);color:var(--gold);">1 Lakh🪙🔥</span>
+      </div>
+    </div>
+
+    <!-- Refer & Earn -->
+    <div class="card glow-orange">
+      <div class="flex-between" style="margin-bottom:12px;">
+        <div style="font-weight:800;font-size:15px;">🤝 Refer & Earn</div>
+        <span class="badge" style="background:rgba(255,107,53,0.15);color:var(--accent2);border:1px solid rgba(255,107,53,0.3);">1000🪙/₹10</span>
+      </div>
+      <div class="ref-stats">
+        <div class="ref-stat">
+          <div class="rs-val" style="color:var(--accent2);">15</div>
+          <div class="rs-label">Friends Invited</div>
+        </div>
+        <div class="ref-stat">
+          <div class="rs-val" style="color:var(--accent3);">5</div>
+          <div class="rs-label">Joined & Active</div>
+        </div>
+      </div>
+      <div class="ref-link-box">
+        <span class="ref-link">gamezone.earn/ref/GZE-RAJ2024</span>
+        <button class="ref-copy" onclick="copyRef()">📋 Copy</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;text-align:center;">
+        💰 Earn <strong style="color:var(--gold);">1000🪙 (₹10)</strong> for every friend who joins & completes tasks!
+      </div>
+      <div class="share-btns">
+        <button class="share-btn" style="background:rgba(37,211,102,0.15);color:#25D366;border:1px solid rgba(37,211,102,0.3);" onclick="showToast('📤 WhatsApp share opened!')">📱 WhatsApp</button>
+        <button class="share-btn" style="background:rgba(29,161,242,0.15);color:#1DA1F2;border:1px solid rgba(29,161,242,0.3);" onclick="showToast('📤 Twitter share opened!')">🐦 Twitter</button>
+        <button class="share-btn" style="background:rgba(108,63,255,0.15);color:var(--accent1);border:1px solid rgba(108,63,255,0.3);" onclick="showToast('🔗 Link copied!')">🔗 Share</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TASKS TAB -->
+  <div class="tab-content" id="tab-tasks">
+    <div class="card" style="background:linear-gradient(135deg,rgba(108,63,255,0.15),rgba(255,107,53,0.1));border-color:rgba(108,63,255,0.3);">
+      <div class="flex-between">
+        <div>
+          <div style="font-weight:800;font-size:15px;">📋 Task Center</div>
+          <div style="font-size:11px;color:var(--muted);">Complete tasks to earn coins!</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--gold);">3/8</div>
+          <div style="font-size:10px;color:var(--muted);">Done Today</div>
+        </div>
+      </div>
+      <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;margin-top:10px;">
+        <div style="width:37.5%;height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));border-radius:6px;"></div>
+      </div>
+    </div>
+
+    <div class="sec-title">Download Apps</div>
+    <div class="task-item">
+      <div class="task-icon" style="background:rgba(255,107,53,0.15);">📱</div>
+      <div class="task-info">
+        <div class="task-name">Download PhonePe</div>
+        <div class="task-desc">Install & open once</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%;background:linear-gradient(90deg,var(--accent3),#00ff88);"></div></div>
+      </div>
+      <div class="task-reward">
+        <div class="task-coins">+500🪙</div>
+        <button class="task-btn" style="background:var(--accent3);color:#000;" onclick="coinBurst(event,'+500🪙');showToast('✅ Task completed! +500🪙 credited')">Claimed</button>
+      </div>
+    </div>
+    <div class="task-item">
+      <div class="task-icon" style="background:rgba(108,63,255,0.15);">🛒</div>
+      <div class="task-info">
+        <div class="task-name">Install Meesho App</div>
+        <div class="task-desc">Download & register</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:60%;background:linear-gradient(90deg,var(--accent1),var(--accent2));"></div></div>
+      </div>
+      <div class="task-reward">
+        <div class="task-coins">+750🪙</div>
+        <button class="task-btn" onclick="coinBurst(event,'+750🪙');addCoins(750)">Start</button>
+      </div>
+    </div>
+    <div class="task-item">
+      <div class="task-icon" style="background:rgba(255,215,0,0.15);">🎵</div>
+      <div class="task-info">
+        <div class="task-name">Install Spotify</div>
+        <div class="task-desc">Download & play a song</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,var(--gold),var(--gold2));"></div></div>
+      </div>
+      <div class="task-reward">
+        <div class="task-coins">+600🪙</div>
+        <button class="task-btn" onclick="coinBurst(event,'+600🪙');addCoins(600)">Start</button>
+      </div>
+    </div>
+
+    <div class="sec-title">Watch & Earn</div>
+    <div class="task-item">
+      <div class="task-icon" style="background:rgba(255,0,0,0.15);">▶️</div>
+      <div class="task-info">
+        <div class="task-name">Watch Ad Video (30s)</div>
+        <div class="task-desc">Watch full video to earn</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:80%;background:linear-gradient(90deg,#ff4444,#ff8800);"></div></div>
+      </div>
+      <div class="task-reward">
+        <div class="task-coins">+50🪙</div>
+        <button class="task-btn" onclick="coinBurst(event,'+50🪙');addCoins(50)">Watch</button>
+      </div>
+    </div>
+    <div class="task-item">
+      <div class="task-icon" style="background:rgba(0,212,170,0.15);">📊</div>
+      <div class="task-info">
+        <div class="task-name">Complete Survey</div>
+        <div class="task-desc">Answer 5 questions</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:40%;background:linear-gradient(90deg,var(--accent3),#00ff88);"></div></div>
+      </div>
+      <div class="task-reward">
+        <div class="task-coins">+300🪙</div>
+        <button class="task-btn" onclick="coinBurst(event,'+300🪙');addCoins(300)">Start</button>
+      </div>
+    </div>
+
+    <div class="sec-title">Daily Bonus</div>
+    <div class="task-item">
+      <div class="task-icon" style="background:rgba(255,215,0,0.15);">🌟</div>
+      <div class="task-info">
+        <div class="task-name">Social Media Share</div>
+        <div class="task-desc">Share app on any platform</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;"></div></div>
+      </div>
+      <div class="task-reward">
+        <div class="task-coins">+200🪙</div>
+        <button class="task-btn" onclick="coinBurst(event,'+200🪙');addCoins(200)">Share</button>
+      </div>
+    </div>
+    <div class="task-item">
+      <div class="task-icon" style="background:rgba(255,107,53,0.15);">⭐</div>
+      <div class="task-info">
+        <div class="task-name">Rate Our App</div>
+        <div class="task-desc">5★ rating on Play Store</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;"></div></div>
+      </div>
+      <div class="task-reward">
+        <div class="task-coins">+1000🪙</div>
+        <button class="task-btn" onclick="coinBurst(event,'+1000🪙');addCoins(1000)">Rate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WITHDRAW TAB -->
+  <div class="tab-content" id="tab-withdraw">
+    <div class="card" style="background:linear-gradient(135deg,rgba(255,215,0,0.1),rgba(108,63,255,0.1));border-color:rgba(255,215,0,0.3);">
+      <div class="flex-between">
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">AVAILABLE TO WITHDRAW</div>
+          <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--gold);">🪙 <span id="wdCoins">12,500</span></div>
+          <div style="font-size:13px;color:var(--accent3);font-weight:700;">= ₹<span id="wdInr">125.00</span></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px;color:var(--muted);">Min. Withdraw</div>
+          <div style="font-size:14px;font-weight:800;color:var(--accent2);">1000🪙</div>
+          <div style="font-size:10px;color:var(--muted);">(₹10)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title">Withdrawal Method</div>
+    <div class="method-grid">
+      <div class="method-card selected" id="m-upi" onclick="selectMethod('upi')">
+        <span class="m-icon">📲</span>
+        <div class="m-name">UPI</div>
+        <div class="m-sub">Instant</div>
+      </div>
+      <div class="method-card" id="m-bank" onclick="selectMethod('bank')">
+        <span class="m-icon">🏦</span>
+        <div class="m-name">Bank</div>
+        <div class="m-sub">1-2 Days</div>
+      </div>
+      <div class="method-card" id="m-code" onclick="selectMethod('code')">
+        <span class="m-icon">🎁</span>
+        <div class="m-name">Redeem</div>
+        <div class="m-sub">Code</div>
+      </div>
+    </div>
+
+    <!-- UPI Section -->
+    <div id="section-upi" class="card glow-purple">
+      <div style="font-weight:800;margin-bottom:10px;">Choose UPI App</div>
+      <div class="upi-logos" id="upiLogos">
+        <div class="upi-logo selected" onclick="selectUpi(this,'PhonePe')"><div class="logo-dot" style="background:#6739B7;"></div>📱 PhonePe</div>
+        <div class="upi-logo" onclick="selectUpi(this,'GPay')"><div class="logo-dot" style="background:#4285F4;"></div>💳 GPay</div>
+        <div class="upi-logo" onclick="selectUpi(this,'Paytm')"><div class="logo-dot" style="background:#00B9F1;"></div>💙 Paytm</div>
+        <div class="upi-logo" onclick="selectUpi(this,'BHIM')"><div class="logo-dot" style="background:#FF6B00;"></div>🇮🇳 BHIM</div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">UPI ID / Phone Number</label>
+        <input class="inp" type="text" placeholder="yourname@upi or 9876543210" id="upiInput">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Amount in Coins</label>
+        <input class="inp" type="number" placeholder="Min 1000 coins (₹10)" id="withdrawAmt">
+      </div>
+      <button class="withdraw-btn" onclick="processWithdraw()">💸 Withdraw Now</button>
+    </div>
+
+    <!-- Bank Section -->
+    <div id="section-bank" class="card glow-purple" style="display:none;">
+      <div style="font-weight:800;margin-bottom:12px;">🏦 Bank Transfer</div>
+      <div class="input-group">
+        <label class="input-label">Account Holder Name</label>
+        <input class="inp" type="text" placeholder="Full name as per bank">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Account Number</label>
+        <input class="inp" type="text" placeholder="Enter account number">
+      </div>
+      <div class="input-group">
+        <label class="input-label">IFSC Code</label>
+        <input class="inp" type="text" placeholder="SBIN0001234" style="text-transform:uppercase;">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Amount in Coins</label>
+        <input class="inp" type="number" placeholder="Min 1000 coins (₹10)">
+      </div>
+      <button class="withdraw-btn" onclick="showToast('🏦 Bank transfer initiated! 1-2 business days')">Transfer ₹</button>
+    </div>
+
+    <!-- Redeem Code Section -->
+    <div id="section-code" class="card glow-purple" style="display:none;">
+      <div style="font-weight:800;margin-bottom:12px;">🎁 Redeem Code</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="upi-logo selected">🎮 Google Play</div>
+        <div class="upi-logo">🍎 App Store</div>
+        <div class="upi-logo">🛍️ Amazon</div>
+        <div class="upi-logo">🎬 Netflix</div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Select Value</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="task-btn" style="flex:1;" onclick="showToast('✅ ₹100 Google Play selected')">₹100<br><span style="font-size:9px;">10,000🪙</span></button>
+          <button class="task-btn" style="flex:1;" onclick="showToast('✅ ₹250 Google Play selected')">₹250<br><span style="font-size:9px;">25,000🪙</span></button>
+          <button class="task-btn" style="flex:1;" onclick="showToast('✅ ₹500 Google Play selected')">₹500<br><span style="font-size:9px;">50,000🪙</span></button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;padding:8px;background:rgba(255,215,0,0.05);border-radius:8px;">
+        ⚠️ Min. ₹100 (10,000 coins) required. Code sent to registered email within 24 hours.
+      </div>
+      <button class="withdraw-btn" onclick="showToast('🎁 Redeem code request placed!')">Get Redeem Code</button>
+    </div>
+
+    <!-- Mobile Recharge -->
+    <div class="divider"></div>
+    <div class="sec-title">Mobile Recharge</div>
+    <div class="card glow-orange">
+      <div class="input-group">
+        <label class="input-label">📞 Mobile Number</label>
+        <input class="inp" type="tel" placeholder="Enter 10-digit number" maxlength="10" id="mobileNum">
+      </div>
+      <div style="font-weight:700;font-size:12px;margin-bottom:8px;">Select Operator</div>
+      <div class="operator-grid">
+        <div class="op-card selected" id="op-jio" onclick="selectOp(this,'Jio')">
+          <span class="op-icon">📡</span>
+          <div class="op-name">Jio</div>
+          <div class="op-dot" style="background:#0044AA;"></div>
+        </div>
+        <div class="op-card" id="op-airtel" onclick="selectOp(this,'Airtel')">
+          <span class="op-icon">🔴</span>
+          <div class="op-name">Airtel</div>
+          <div class="op-dot" style="background:#FF0000;"></div>
+        </div>
+        <div class="op-card" id="op-vi" onclick="selectOp(this,'Vi')">
+          <span class="op-icon">🟣</span>
+          <div class="op-name">Vi</div>
+          <div class="op-dot" style="background:#9B1FE8;"></div>
+        </div>
+        <div class="op-card" id="op-bsnl" onclick="selectOp(this,'BSNL')">
+          <span class="op-icon">🔵</span>
+          <div class="op-name">BSNL</div>
+          <div class="op-dot" style="background:#0066CC;"></div>
+        </div>
+      </div>
+      <button class="withdraw-btn" style="margin-bottom:12px;" onclick="loadPlans()">📶 View Plans</button>
+      <div id="plansSection" style="display:none;">
+        <div style="font-weight:800;font-size:13px;margin-bottom:10px;color:var(--accent3);">📋 Popular Plans</div>
+        <div class="plan-grid">
+          <div class="plan-card" onclick="selectPlan(this,199)">
+            <div class="plan-amount">₹199</div>
+            <div class="plan-data">1.5GB/Day</div>
+            <div class="plan-valid">28 Days</div>
+            <div class="plan-call">Unlimited Calls</div>
+          </div>
+          <div class="plan-card" onclick="selectPlan(this,299)">
+            <div class="plan-amount">₹299</div>
+            <div class="plan-data">2GB/Day</div>
+            <div class="plan-valid">28 Days</div>
+            <div class="plan-call">Unlimited Calls</div>
+          </div>
+          <div class="plan-card" onclick="selectPlan(this,479)">
+            <div class="plan-amount">₹479</div>
+            <div class="plan-data">2.5GB/Day</div>
+            <div class="plan-valid">56 Days</div>
+            <div class="plan-call">Unlimited Calls</div>
+          </div>
+          <div class="plan-card" onclick="selectPlan(this,719)">
+            <div class="plan-amount">₹719</div>
+            <div class="plan-data">3GB/Day</div>
+            <div class="plan-valid">84 Days</div>
+            <div class="plan-call">Unlimited Calls</div>
+          </div>
+        </div>
+        <div id="selectedPlanInfo" style="display:none;margin-top:10px;padding:10px;background:rgba(0,212,170,0.1);border-radius:12px;border:1px solid rgba(0,212,170,0.3);">
+          <div class="flex-between">
+            <span style="font-size:12px;font-weight:700;">Selected Plan:</span>
+            <span id="selectedPlanText" class="text-green"></span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">= <span id="planCoins"></span> 🪙</div>
+        </div>
+        <button class="withdraw-btn" style="margin-top:10px;" onclick="processRecharge()">⚡ Recharge Now</button>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="sec-title">Recent Transactions</div>
+    <div class="card">
+      <div id="txList">
+        <div class="task-item" style="margin-bottom:8px;">
+          <div class="task-icon" style="background:rgba(0,212,170,0.15);font-size:16px;">✅</div>
+          <div class="task-info">
+            <div class="task-name">UPI Withdrawal</div>
+            <div class="task-desc">May 15, 2026 • PhonePe</div>
+          </div>
+          <div class="task-reward"><div class="task-coins" style="color:var(--accent3);">₹50</div><div style="font-size:9px;color:var(--muted);">Completed</div></div>
+        </div>
+        <div class="task-item" style="margin-bottom:0;">
+          <div class="task-icon" style="background:rgba(108,63,255,0.15);font-size:16px;">🎁</div>
+          <div class="task-info">
+            <div class="task-name">Google Play Code</div>
+            <div class="task-desc">May 10, 2026</div>
+          </div>
+          <div class="task-reward"><div class="task-coins" style="color:var(--accent1);">₹100</div><div style="font-size:9px;color:var(--muted);">Sent</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div class="tab-content" id="tab-profile">
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,rgba(108,63,255,0.15),rgba(255,107,53,0.1));border-color:rgba(108,63,255,0.3);">
+      <div class="profile-avatar">👑</div>
+      <div class="profile-name">Rajesh Kumar</div>
+      <div class="profile-id">ID: GZE-RAJ2024 &nbsp;|&nbsp; <span class="badge badge-green">Level 5</span></div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:8px;">
+        <div class="badge badge-gold">🏆 Top Earner</div>
+        <div class="badge" style="background:rgba(108,63,255,0.15);color:var(--accent1);border:1px solid rgba(108,63,255,0.3);">⭐ Verified</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="sv" style="color:var(--gold);">12.5K</div>
+        <div class="sl">Total Coins</div>
+      </div>
+      <div class="stat-card">
+        <div class="sv" style="color:var(--accent3);">₹125</div>
+        <div class="sl">Earned</div>
+      </div>
+      <div class="stat-card">
+        <div class="sv" style="color:var(--accent2);">5</div>
+        <div class="sl">Referrals</div>
+      </div>
+    </div>
+
+    <div class="sec-title">Earnings This Week</div>
+    <div class="card">
+      <div class="mini-chart">
+        <div class="chart-bar" style="height:30%;background:var(--accent1);animation-delay:.1s"></div>
+        <div class="chart-bar" style="height:55%;background:var(--accent1);animation-delay:.15s"></div>
+        <div class="chart-bar" style="height:40%;background:var(--accent1);animation-delay:.2s"></div>
+        <div class="chart-bar" style="height:80%;background:var(--accent2);animation-delay:.25s"></div>
+        <div class="chart-bar" style="height:65%;background:var(--accent1);animation-delay:.3s"></div>
+        <div class="chart-bar" style="height:90%;background:var(--gold);animation-delay:.35s"></div>
+        <div class="chart-bar" style="height:70%;background:var(--accent3);animation-delay:.4s"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:9px;color:var(--muted);">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+    </div>
+
+    <div class="sec-title">Account</div>
+    <div class="menu-item" onclick="showToast('⚙️ Settings opened')">
+      <div class="mi-icon" style="background:rgba(108,63,255,0.15);">⚙️</div>
+      <div class="mi-text"><div class="mi-title">Settings</div><div class="mi-sub">Notifications, privacy & more</div></div>
+      <div class="mi-arrow">›</div>
+    </div>
+    <div class="menu-item" onclick="showToast('🔒 Security settings opened')">
+      <div class="mi-icon" style="background:rgba(0,212,170,0.15);">🔒</div>
+      <div class="mi-text"><div class="mi-title">Security</div><div class="mi-sub">KYC verification & 2FA</div></div>
+      <div class="mi-arrow">›</div>
+    </div>
+    <div class="menu-item" onclick="showToast('📞 Support chat opened')">
+      <div class="mi-icon" style="background:rgba(255,215,0,0.15);">💬</div>
+      <div class="mi-text"><div class="mi-title">Support</div><div class="mi-sub">24/7 Help center</div></div>
+      <div class="mi-arrow">›</div>
+    </div>
+    <div class="menu-item" onclick="showToast('🚪 Logged out successfully')">
+      <div class="mi-icon" style="background:rgba(255,107,53,0.15);">🚪</div>
+      <div class="mi-text"><div class="mi-title">Logout</div><div class="mi-sub">Sign out of your account</div></div>
+      <div class="mi-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// PARTICLES
+const particlesEl = document.getElementById('particles');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (6 + Math.random() * 10) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+  const colors = ['#ffd700','#6c3fff','#ff6b35','#00d4aa'];
+  p.style.background = colors[Math.floor(Math.random()*colors.length)];
+  particlesEl.appendChild(p);
+}
+
+// WHEEL
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+const prizes = [
+  { label:'10🪙', value:10, color:'#6c3fff' },
+  { label:'50🪙', value:50, color:'#ff6b35' },
+  { label:'100🪙', value:100, color:'#00d4aa' },
+  { label:'500🪙', value:500, color:'#e91e63' },
+  { label:'1000🪙', value:1000, color:'#ff9800' },
+  { label:'1L🪙🔥', value:100000, color:'#ffd700' },
+];
+const N = prizes.length;
+const seg = (2 * Math.PI) / N;
+let angle = 0;
+
+function drawWheel(rot) {
+  ctx.clearRect(0, 0, 212, 212);
+  for (let i = 0; i < N; i++) {
+    const start = rot + i * seg;
+    const end = start + seg;
+    ctx.beginPath();
+    ctx.moveTo(106, 106);
+    ctx.arc(106, 106, 104, start, end);
+    ctx.closePath();
+    ctx.fillStyle = prizes[i].color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(106, 106);
+    ctx.rotate(start + seg / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px Nunito, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(prizes[i].label, 94, 4);
+    ctx.restore();
+  }
+}
+drawWheel(angle);
+
+let spinning = false;
+let spinsLeft = 1;
+
+function spinWheel() {
+  if (spinning || spinsLeft <= 0) return;
+  spinning = true;
+  spinsLeft--;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('spinBtn').textContent = '⏳ Spinning...';
+
+  const winner = Math.floor(Math.random() * N);
+  const extraSpins = 5 + Math.random() * 3;
+  const targetAngle = angle + extraSpins * 2 * Math.PI + (N - winner) * seg - (seg / 2);
+  const duration = 4000;
+  const start = performance.now();
+  const startAngle = angle;
+
+  function animate(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 4);
+    const current = startAngle + (targetAngle - startAngle) * eased;
+    drawWheel(current);
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      angle = current % (2 * Math.PI);
+      spinning = false;
+      const won = prizes[winner];
+      setTimeout(() => {
+        if (won.value === 100000) {
+          showToast('🎉🎊 WOW! 1 LAKH COINS WON! 🎊🎉');
+          for(let i=0;i<8;i++) setTimeout(()=>triggerCoinBurst(won.label),i*200);
+        } else {
+          showToast(`🎡 You won ${won.label}!`);
+          triggerCoinBurst(won.label);
+        }
+        addCoins(won.value);
+        document.getElementById('spinBtn').textContent = '✅ Used Today';
+        document.getElementById('spinBtn').style.background = '#333';
+        document.getElementById('spinBtn').style.color = '#888';
+      }, 200);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function triggerCoinBurst(text) {
+  const el = document.createElement('div');
+  el.className = 'coin-burst';
+  el.textContent = text;
+  el.style.left = (Math.random() * 80 + 10) + '%';
+  el.style.top = '50%';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+// TABS
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+}
+
+// TOAST
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// COIN BURST on click
+function coinBurst(event, text) {
+  const el = document.createElement('div');
+  el.className = 'coin-burst';
+  el.textContent = text;
+  el.style.left = event.clientX + 'px';
+  el.style.top = event.clientY + 'px';
+  el.style.position = 'fixed';
+  el.style.pointerEvents = 'none';
+  el.style.zIndex = '9999';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+// BALANCE
+let coins = 12500;
+function addCoins(amount) {
+  coins += amount;
+  const inr = (coins / 100).toFixed(2);
+  document.getElementById('coinBalance').textContent = coins.toLocaleString('en-IN');
+  document.getElementById('inrBalance').textContent = inr;
+  document.getElementById('wdCoins').textContent = coins.toLocaleString('en-IN');
+  document.getElementById('wdInr').textContent = inr;
+}
+
+// COPY REF
+function copyRef() {
+  navigator.clipboard?.writeText('https://gamezone.earn/ref/GZE-RAJ2024').catch(()=>{});
+  showToast('📋 Referral link copied!');
+}
+
+// WITHDRAW METHOD
+function selectMethod(m) {
+  document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('m-' + m).classList.add('selected');
+  document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+  document.getElementById('section-' + m).style.display = 'block';
+}
+
+// UPI SELECT
+function selectUpi(el, name) {
+  document.querySelectorAll('#upiLogos .upi-logo').forEach(l => l.classList.remove('selected'));
+  el.classList.add('selected');
+  showToast('✅ ' + name + ' selected');
+}
+
+// PROCESS WITHDRAW
+function processWithdraw() {
+  const amt = parseInt(document.getElementById('withdrawAmt').value) || 0;
+  const upi = document.getElementById('upiInput').value;
+  if (!upi) { showToast('⚠️ Enter UPI ID or phone number'); return; }
+  if (amt < 1000) { showToast('⚠️ Minimum 1000 coins (₹10)'); return; }
+  if (amt > coins) { showToast('⚠️ Insufficient coins!'); return; }
+  coins -= amt;
+  addCoins(0);
+  showToast(`✅ ₹${(amt/100).toFixed(2)} withdrawal initiated!`);
+  document.getElementById('withdrawAmt').value = '';
+}
+
+// OPERATOR SELECT
+function selectOp(el, name) {
+  document.querySelectorAll('.op-card').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  showToast(name + ' selected');
+  document.getElementById('plansSection').style.display = 'none';
+}
+
+// LOAD PLANS
+function loadPlans() {
+  const mob = document.getElementById('mobileNum').value;
+  if (mob.length < 10) { showToast('⚠️ Enter valid 10-digit number'); return; }
+  const plans = document.getElementById('plansSection');
+  plans.style.display = 'block';
+  plans.style.animation = 'fadeSlide 0.35s ease';
+  showToast('📋 Plans loaded!');
+}
+
+let selectedPlan = 0;
+function selectPlan(el, price) {
+  document.querySelectorAll('.plan-card').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPlan = price;
+  const planInfo = document.getElementById('selectedPlanInfo');
+  planInfo.style.display = 'block';
+  document.getElementById('selectedPlanText').textContent = '₹' + price;
+  document.getElementById('planCoins').textContent = (price * 100).toLocaleString('en-IN');
+}
+
+function processRecharge() {
+  if (!selectedPlan) { showToast('⚠️ Select a plan first'); return; }
+  const needed = selectedPlan * 100;
+  if (coins < needed) { showToast('⚠️ Insufficient coins! Need ' + needed.toLocaleString('en-IN') + '🪙'); return; }
+  coins -= needed;
+  addCoins(0);
+  showToast(`⚡ ₹${selectedPlan} recharge successful!`);
+  selectedPlan = 0;
+  document.getElementById('selectedPlanInfo').style.display = 'none';
+  document.querySelectorAll('.plan-card').forEach(p => p.classList.remove('selected'));
+}
+</script>
+</body>
+</html>
